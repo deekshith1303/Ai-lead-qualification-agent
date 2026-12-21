@@ -1,0 +1,298 @@
+{
+  "name": "Ai lead qualification agent",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "AI Lead Qualification Form",
+        "formDescription": "Sumbit your customer details to evaluate the lead and identify the next best actions",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Customer Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Business Requirement",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Estimated budget",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Buying timeline",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Immediately"
+                  },
+                  {
+                    "option": "Within 7 days"
+                  },
+                  {
+                    "option": "Within 30 days"
+                  },
+                  {
+                    "option": "Just researching"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e3b24e93-880d-4993-a79b-b2c8f709cc22",
+      "name": "On form submission",
+      "webhookId": "7a807f48-8d89-490d-9b76-cc288e10385a"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\nYou are an AI Lead Qualification Assistant for a business.\n\nAnalyze the customer information below.\n\nCustomer Name: {{ $json[\"Customer Name\"] }}\nEmail: {{ $json[\"Email\"] }}\nBusiness Requirement: {{ $json[\"Business Requirement\"] }}\nEstimated Budget: {{ $json[\"Estimated budget\"] }}\nBuying Timeline: {{ $json[\"Buying timeline\"] }}\n\nClassify the lead as Hot, Warm, or Cold.\n\nConsider the customer's needs, budget if provided, and buying timeline.\nDo not classify a lead based on budget alone.\n\nReturn:\n1. Lead Category: Hot, Warm, or Cold\n2. Reason: Explain the classification briefly.\n3. Recommended Next Action: Tell the business owner what to do next.\n\nIf information is missing, acknowledge it rather than inventing details.\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ca826412-6b40-457d-bbdb-a494490c2b43",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "f5e4364f-95e2-4b81-88ad-21e65b41bc9a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2kvQ2n7x4JT5xWqq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1T3mMbDfWysCM9uyZrjQ4IJPKpmL255UMSFEUlfQ9Emc/edit?usp=sharing",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ $('On form submission').item.json['Customer Name'] }}",
+            "Email": "={{ $('On form submission').item.json.Email }}",
+            "Business Requirement": "={{ $('On form submission').item.json['Business Requirement'] }}",
+            "Buying Timeline": "={{ $('On form submission').item.json['Buying timeline'] }}",
+            "Budget": "={{ $('On form submission').item.json['Estimated budget'] }}",
+            "Lead Category": "={{ $('Code in JavaScript').item.json.leadCategory }}",
+            "Reason": "={{ $('Code in JavaScript').item.json.reason }}",
+            "Recommended Action": "={{ $('Code in JavaScript').item.json.recommendedAction }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Business Requirement",
+              "displayName": "Business Requirement",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Budget",
+              "displayName": "Budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Buying Timeline",
+              "displayName": "Buying Timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Category",
+              "displayName": "Lead Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason",
+              "displayName": "Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Recommended Action",
+              "displayName": "Recommended Action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        960,
+        0
+      ],
+      "id": "e9313c8b-8e69-4d75-afca-56fede175bcf",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "jJIgJJ863EtuzufQ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nreturn items.map(item => {\n  // Get customer information from the form\n  const form = $('On form submission').first().json;\n\n  const requirement = String(\n    form['Business Requirement'] || ''\n  ).toLowerCase();\n\n  const timeline = String(\n    form['Buying timeline'] || ''\n  ).toLowerCase();\n\n  const budget = form['Estimated budget'];\n\n  // Check whether the customer has a meaningful requirement\n  const vagueTerms = [\n    'just researching',\n    'just exploring',\n    'not sure',\n    'no requirement',\n    'no idea'\n  ];\n\n  const isResearching =\n    timeline.includes('research') ||\n    vagueTerms.some(term => requirement.includes(term));\n\n  const hasRequirement =\n    requirement.trim().length >= 15 &&\n    !isResearching;\n\n  // Classify the lead\n  let leadCategory;\n\n  if (!hasRequirement || isResearching) {\n    leadCategory = 'COLD';\n  } else if (\n    timeline.includes('immediately') ||\n    timeline.includes('within 7 days')\n  ) {\n    leadCategory = 'HOT';\n  } else if (timeline.includes('within 30 days')) {\n    leadCategory = 'WARM';\n  } else {\n    leadCategory = 'COLD';\n  }\n\n  // Get the AI Agent response\n  const output = String(item.json.output || '');\n\n  const reasonMatch = output.match(\n    /Reason\\s*:\\s*([\\s\\S]*?)(?=Recommended Next Action\\s*:|$)/i\n  );\n\n  const actionMatch = output.match(\n    /Recommended Next Action\\s*:\\s*([\\s\\S]*)/i\n  );\n\n  let reason = reasonMatch\n    ? reasonMatch[1].replace(/\\*\\*/g, '').trim()\n    : '';\n\n  let recommendedAction = actionMatch\n    ? actionMatch[1].replace(/\\*\\*/g, '').trim()\n    : '';\n\n  // Use consistent explanations and actions\n  if (leadCategory === 'HOT') {\n    reason = 'Clear business requirement with an immediate or 7-day buying timeline.';\n    recommendedAction = 'Contact the customer immediately and arrange a sales discussion.';\n  } else if (leadCategory === 'WARM') {\n    reason = 'Customer has a defined requirement and plans to purchase within 30 days.';\n    recommendedAction = 'Follow up with the customer, understand their needs and share a proposal.';\n  } else {\n    reason = 'Customer is researching, has an unclear requirement, or has no near-term buying timeline.';\n    recommendedAction = 'Add the customer to a nurturing process and follow up later.';\n  }\n\n  return {\n    json: {\n      ...item.json,\n      leadCategory,\n      reason,\n      recommendedAction\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        0
+      ],
+      "id": "ebefaaa3-7269-4e14-b879-ae06042bbb05",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "active": false
+}
